@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CGPA Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    .course-row { margin-bottom: 10px; }
+    input { padding: 6px; margin-right: 5px; width: 130px; }
+    button { padding: 8px 15px; margin-top: 10px; margin-right: 5px; cursor: pointer; }
+    #result { margin-top: 20px; font-family: monospace; font-size: 16px; background: #f0f0f0; padding: 15px; display: none; }
+  </style>
+</head>
+<body>
+
+  <h2>CGPA Calculator</h2>
+
+
+  <div style="margin-bottom: 15px;">
+    <label>Student Name: </label>
+    <input type="text" id="studentName" placeholder="Enter your name" style="width: 200px;">
+  </div>
+
+  <div id="courseInputs">
+    <div class="course-row">
+      Course 1:
+      <input type="number" class="credit" placeholder="Credit Hours" min="1" step="1">
+      <input type="number" class="grade" placeholder="Grade Point" min="0" max="4" step="0.01">
+    </div>
+    <div class="course-row">
+      Course 2:
+      <input type="number" class="credit" placeholder="Credit Hours" min="1" step="1">
+      <input type="number" class="grade" placeholder="Grade Point" min="0" max="4" step="0.01">
+    </div>
+    <div class="course-row">
+      Course 3:
+      <input type="number" class="credit" placeholder="Credit Hours" min="1" step="1">
+      <input type="number" class="grade" placeholder="Grade Point" min="0" max="4" step="0.01">
+    </div>
+  </div>
+
+  <button type="button" onclick="addCourse()">+ Add Course</button>
+  <button type="button" onclick="calculateCGPA()">Calculate CGPA</button>
+
+  <div id="result"></div>
+
+  <script>
+    var courseCount = 3;
+
+    function addCourse() {
+      courseCount++;
+      var container = document.getElementById("courseInputs");
+      var div = document.createElement("div");
+      div.className = "course-row";
+      div.innerHTML =
+        "Course " + courseCount + ": " +
+        '<input type="number" class="credit" placeholder="Credit Hours" min="1" step="1"> ' +
+        '<input type="number" class="grade" placeholder="Grade Point" min="0" max="4" step="0.01">';
+      container.appendChild(div);
+    }
+
+    function calculateCGPA() {
+      var studentName = document.getElementById("studentName").value.trim() || "Student";
+      var creditInputs = document.getElementsByClassName("credit");
+      var gradeInputs = document.getElementsByClassName("grade");
+
+      var courses = [];
+      for (var i = 0; i < creditInputs.length; i++) {
+        var ch = parseFloat(creditInputs[i].value);
+        var gp = parseFloat(gradeInputs[i].value);
+
+        if (ch < 0 || gp < 0) {
+          alert("Nombor negatif (minus) tidak dibenarkan!");
+          return;
+        }
+
+        if (!isNaN(ch) && !isNaN(gp)) {
+          courses.push({
+            creditHours: ch,
+            gradePoint: gp
+          });
+        }
+      }
+
+      if (courses.length === 0) {
+        alert("Please enter at least one course!");
+        return;
+      }
+
+      var totalCreditHours = 0;
+      var totalGradePoints = 0;
+
+      for (var j = 0; j < courses.length; j++) {
+        totalCreditHours += courses[j].creditHours;
+        totalGradePoints += courses[j].creditHours * courses[j].gradePoint;
+      }
+
+      var cgpa = totalGradePoints / totalCreditHours;
+      var academicStatus = "";
+
+      if (cgpa >= 3.50) {
+        academicStatus = "Good";
+      } else if (cgpa >= 2.00) {
+        academicStatus = "Satisfactory";
+      } else {
+        academicStatus = "Probation";
+      }
+
+      var resultDiv = document.getElementById("result");
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML =
+        "Student Name: " + studentName + "<br>" +
+        "Total Credit Hours: " + totalCreditHours + "<br>" +
+        "Total Grade Points: " + totalGradePoints.toFixed(2) + "<br>" +
+        "CGPA: " + cgpa.toFixed(2) + "<br>" +
+        "Academic Status: " + academicStatus;
+
+      setTimeout(function() {
+        if (confirm("Do you want to calculate again?")) {
+          document.getElementById("studentName").value = "";
+          for (var k = 0; k < creditInputs.length; k++) {
+            creditInputs[k].value = "";
+            gradeInputs[k].value = "";
+          }
+          resultDiv.style.display = "none";
+          resultDiv.innerHTML = "";
+        }
+      }, 300);
+    }
+  </script>
+
+</body>
+</html>
